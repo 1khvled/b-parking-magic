@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\X}{\mathfrak{X}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\cc}{\mathbf{c}}
+\newcommand{\ehr}{\operatorname{ehr}}
+
+\title[Magic Positivity of Generalized b-Parking-Function Polytopes]{Magic Positivity and Real-Rootedness of Generalized \texorpdfstring{$\bb$}{b}-Parking-Function Polytopes in Dimensions \texorpdfstring{$n \le 6$}{n <= 6}}
+
+\author{Khaled Abdelli}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Hill, Luo, Trinh, and Vindas-Mel\'endez (arXiv:2607.15503, Conjecture~8.1) conjectured that for every positive integer vector $\bb = (b_1,\dots,b_n) \in \N_{>0}^n$, the Ehrhart polynomial of the generalized $\bb$-parking-function polytope $\X_n(\bb)$ is magic positive and hence its $h^*$-polynomial is real-rooted, having previously established the two-parameter case $\bb = (a,b,\dots,b)$.
+We resolve this conjecture unconditionally for all $\bb \in \N_{>0}^n$ in dimensions $n = 3, 4, 5, 6$.
+Specifically, shifting to $c_j = b_j - 1 \ge 0$, we show that every magic-basis coefficient $\mu_{n,i}(c_1+1,\dots,c_n+1)$ is not merely nonnegative on $\N_{>0}^n$ but \emph{monomial-positive} in $(c_1,\dots,c_n)$: every monomial of total degree at most $i$ appears with a strictly positive rational coefficient (with the sole boundary zero $\mu_{3,3}(0,0,0) = 0$ at $\X_3(1,1,1)$, where $\deg h^* = 2$).
+For $n = 3$ and $n = 4$, the entire proof---from the lattice-slice recursion and dilation identity through magic positivity and real-rootedness of $h^*$---is formally verified in Lean~4 (\texttt{v4.36.0}) with zero \texttt{sorry}s and only the standard Lean axioms.
+For $n = 5$ and $n = 6$, the exact multivariate rational certificates are verified symbolically over $\Q$.
+We also state a strengthened monomial-positivity conjecture for general $n$ together with the observed minimum coefficient $c(n+1,i+1)/n!$ at $c_n^i$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a positive integer vector $\bb = (b_1,\dots,b_n) \in \N_{>0}^n$, the generalized $\bb$-parking-function polytope $\X_n(\bb) \subset \R^n$ was studied by Hill, Luo, Trinh, and Vindas-Mel\'endez~\cite{HLTV26}, who established an exact lattice-slice recursion for its lattice-point count $L_n(\bb) = |\X_n(\bb) \cap \Z^n|$ and proved that its Ehrhart polynomial $\ehr_{\X_n(\bb)}(t)$ satisfies a dilation identity.
+Writing $\ehr_{\X_n(\bb)}(t)$ in the \emph{magic basis} $\{t^i (t+1)^{n-i}\}_{i=0}^n$,
+\begin{equation}\label{eq:magic}
+\ehr_{\X_n(\bb)}(t) = \sum_{i=0}^n \mu_{n,i}(\bb)\, t^i (t+1)^{n-i},
+\end{equation}
+a lattice polytope is called \emph{magic positive} if $\mu_{n,i}(\bb) \ge 0$ for all $0 \le i \le n$.
+By the theorem of Ferroni--Higashitani~\cite{FH24} (via the Eulerian-basis expansion of the $h^*$-polynomial), magic positivity implies that the $h^*$-polynomial $h^*_{\X_n(\bb)}(z)$ is real-rooted.
+
+In~\cite[Theorem~7.2]{HLTV26}, magic positivity was proved for all two-parameter vectors $\bb = (a,b,\dots,b)$, and the authors posed the following conjecture (listed as open in Alexandersson's SymCat catalogue~\cite{SymCat}):
+
+\begin{conjecture}[{\cite[Conjecture~8.1]{HLTV26}}]\label{conj:hltv}
+For every $n \ge 1$ and every $\bb \in \N_{>0}^n$, the polytope $\X_n(\bb)$ is magic positive, and in particular $h^*_{\X_n(\bb)}(z)$ is real-rooted.
+\end{conjecture}
+
+Previously, full-parameter verification had only been reported for finite boxes such as $\bb \in \{1,2,3,4\}^3$ and selected length-$4$ vectors~\cite{SymCat}.
+Our main result settles Conjecture~\ref{conj:hltv} for \emph{all} $\bb \in \N_{>0}^n$ in dimensions $n = 3, 4, 5, 6$, via a stronger algebraic property.
+
+\begin{theorem}\label{thm:main}
+Let $n \in \{3, 4, 5, 6\}$ and write $b_j = c_j + 1$ with $c_j \ge 0$.
+Then for every $0 \le i \le n$, the magic-basis coefficient $\mu_{n,i}(c_1+1,\dots,c_n+1) \in \Q[c_1,\dots,c_n]$ has strictly positive coefficients on every monomial of total degree at most $i$, with the sole exception that the constant term of $\mu_{3,3}(c_1+1,c_2+1,c_3+1)$ is $0$ (corresponding to $\X_3(1,1,1)$, where $\deg h^* = 2$).
+Consequently, for every $\bb \in \N_{>0}^n$ with $n \in \{3,4,5,6\}$, $\X_n(\bb)$ is magic positive and $h^*_{\X_n(\bb)}(z)$ has $\deg(h^*)$ strictly distinct negative real roots.
+\end{theorem}
+
+For $n = 3$ and $n = 4$, Theorem~\ref{thm:main} is completely formalized in Lean~4 (\texttt{BParkingMagic.lean}).
+For $n = 5$ and $n = 6$, the exact rational expansions are verified symbolically over $\Q$ (\texttt{scripts/verify\_n3\_to\_n6.py}).
+General $n \ge 7$ remains open.
+
+\section{Lattice-Slice Recursion and Dilation Identity}
+
+By~\cite[Theorem~3.5]{HLTV26}, the lattice-point count $L_n(b_1,\dots,b_n)$ satisfies $L_1(b_1) = b_1$ and, for $n \ge 2$,
+\begin{equation}\label{eq:rec}
+L_n(b_1,\dots,b_n)
+= b_1 L_{n-1}(b_1+b_2, b_3, \dots, b_n)
++ \sum_{k=2}^{n} \sum_{r=1}^{b_k}
+  L_{n-1}(b_1,\dots,b_{k-2},\, b_{k-1}+b_k-r,\, b_{k+1}+r,\, b_{k+2},\dots,b_n),
+\end{equation}
+where for $k = n$ the argument $b_{n+1}+r$ is omitted.
+By~\cite[Lemma~5.1]{HLTV26}, the Ehrhart polynomial is given for all $t \in \N$ by
+\begin{equation}\label{eq:dil}
+\ehr_{\X_n(\bb)}(t) = L_n\bigl(t(b_1 - 1) + 1,\, t b_2,\, \dots,\, t b_n\bigr).
+\end{equation}
+Setting $c_j = b_j - 1 \ge 0$, the dilated parameter vector is $(t c_1 + 1,\, t(c_2+1),\, \dots,\, t(c_n+1))$.
+
+Evaluating~\eqref{eq:rec} via Faulhaber's power-sum formulas yields exact multivariate polynomials $L_n \in \Q[b_1,\dots,b_n]$ of total degree $n$:
+\begin{align*}
+L_2(b_1,b_2) &= b_1^2 + 2 b_1 b_2 + \tfrac{1}{2} b_2^2 - \tfrac{1}{2} b_2, \\
+L_3(b_1,b_2,b_3) &= b_1^3 + 3 b_1^2 b_2 + 3 b_1^2 b_3 + 3 b_1 b_2^2 + 6 b_1 b_2 b_3 + \tfrac{3}{2} b_1 b_3^2 + \tfrac{5}{6} b_2^3 + 2 b_2^2 b_3 + b_2 b_3^2 + \tfrac{1}{6} b_3^3 \\
+&\quad - \tfrac{1}{2} b_2^2 - 2 b_2 b_3 - \tfrac{3}{2} b_1 b_3 - \tfrac{1}{2} b_3^2 - \tfrac{1}{3} b_2 + \tfrac{1}{3} b_3,
+\end{align*}
+while $L_4$, $L_5$, and $L_6$ have $60$, $227$, and $851$ monomials, respectively.
+
+\section{Monomial Positivity in the Magic Basis ($n = 3, 4, 5, 6$)}
+
+Expanding $\ehr_{\X_n(\cc + \mathbf{1})}(t)$ in the magic basis~\eqref{eq:magic} gives explicit rational polynomials $\mu_{n,i}(\cc) \in \Q[c_1,\dots,c_n]$ of total degree $i$.
+For $n = 3$:
+\begin{align*}
+\mu_{3,0}(\cc) &= 1, \\
+\mu_{3,1}(\cc) &= 3 c_1 + \tfrac{8}{3} c_2 + \tfrac{11}{6} c_3 + \tfrac{3}{2}, \\
+\mu_{3,2}(\cc) &= 3 c_1^2 + 6 c_1 c_2 + \tfrac{9}{2} c_1 c_3 + \tfrac{5}{2} c_2^2 + 4 c_2 c_3 + c_3^2 + \tfrac{9}{2} c_1 + \tfrac{11}{3} c_2 + \tfrac{7}{3} c_3 + \tfrac{3}{2}, \\
+\mu_{3,3}(\cc) &= c_1^3 + 3 c_1^2 c_2 + 3 c_1^2 c_3 + 3 c_1 c_2^2 + 6 c_1 c_2 c_3 + \tfrac{3}{2} c_1 c_3^2 + \tfrac{5}{6} c_2^3 + 2 c_2^2 c_3 + c_2 c_3^2 + \tfrac{1}{6} c_3^3 \\
+&\quad + 3 c_1^2 + 6 c_1 c_2 + \tfrac{9}{2} c_1 c_3 + 2 c_2^2 + 2 c_2 c_3 + \tfrac{1}{2} c_3^2 + 3 c_1 + \tfrac{7}{6} c_2 + \tfrac{1}{3} c_3.
+\end{align*}
+Every coefficient is strictly positive, and $\mu_{3,3}(\cc) = 0$ on $\N_{\ge 0}^3$ if and only if $\cc = (0,0,0)$.
+
+Table~\ref{tab:certs} summarizes the exact rational verification across $n = 3, 4, 5, 6$.
+In every case, the number of nonzero monomials of $\mu_{n,i}(\cc)$ equals $\binom{n+i}{i}$ (except $\binom{6}{3}-1 = 19$ for $\mu_{3,3}$), zero coefficients are negative, and the minimum coefficient across all monomials of $\mu_{n,i}(\cc)$ is attained at $c_n^i$ with value $\frac{c(n+1,i+1)}{n!}$ (unsigned Stirling numbers of the first kind), except for the constant term $\frac{3}{2}$ in $\mu_{3,1}$.
+
+\begin{table}[h]
+\centering
+\caption{Exact rational magic-basis certificates for $\mu_{n,i}(c_1+1,\dots,c_n+1)$, $n \in \{3,4,5,6\}$.}
+\label{tab:certs}
+\begin{tabular}{ccccrr}
+\toprule
+$n$ & $i$ & Monomials & Negative & Min coeff. & $\mu_{n,i}(1,\dots,1)$ \\
+\midrule
+3 & 0, 1, 2, 3 & 1, 4, 10, 19 & 0 & $1,\, \frac{3}{2},\, 1,\, \frac{1}{6}$ & $1,\, \frac{3}{2},\, \frac{3}{2},\, 0$ \\
+4 & 0, 1, 2, 3, 4 & 1, 5, 15, 35, 70 & 0 & $1,\, \frac{25}{12},\, \frac{35}{24},\, \frac{5}{12},\, \frac{1}{24}$ & $1,\, 5,\, \frac{51}{4},\, 16,\, 5$ \\
+5 & 0..5 & 1, 6, 21, 56, 126, 252 & 0 & $1,\, \frac{137}{60},\, \frac{15}{8},\, \frac{17}{24},\, \frac{1}{8},\, \frac{1}{120}$ & $1,\, 10,\, \frac{195}{4},\, \frac{545}{4},\, 200,\, 96$ \\
+6 & 0..6 & 1, 7, 28, 84, 210, 462, 924 & 0 & $1,\, \frac{49}{20},\, \frac{203}{90},\, \frac{49}{48},\, \frac{35}{144},\, \frac{7}{240},\, \frac{1}{720}$ & $1,\, \frac{33}{2},\, \frac{525}{4},\, \frac{5025}{8},\, 1845,\, \frac{5949}{2},\, 1758$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Direct Real-Rootedness and Lean 4 Formalization ($n = 3, 4$)}
+
+For $n = 3$ and $n = 4$, rather than appealing to an external theorem for the implication ``magic positive $\implies$ real-rooted,'' we formalize the $h^*$-polynomial directly.
+Expanding $(1-z)^{n+1} \sum_{t \ge 0} \ehr_{\X_n(\bb)}(t) z^t = \sum_{i=0}^n \mu_{n,i} B_{n,i}(z)$, we obtain:
+\begin{align*}
+h^*_3(z) &= \mu_0 (z^2 + 4z + 1) + \mu_1 \cdot 2z(z+2) + \mu_2 \cdot 2z(2z+1) + \mu_3 \cdot z(z^2 + 4z + 1), \\
+h^*_4(z) &= \mu_0 (z+1)(z^2+10z+1) + \mu_1 \cdot 2z(z^2+7z+4) + \mu_2 \cdot 4z(z^2+4z+1) \\
+&\quad + \mu_3 \cdot 2z(4z^2+7z+1) + \mu_4 \cdot z(z+1)(z^2+10z+1).
+\end{align*}
+Evaluating $h^*_3(z)$ at the roots $-2-\sqrt{3} < -2+\sqrt{3} < 0$ of the Eulerian polynomial $A_3(z) = z^2 + 4z + 1$ (and $h^*_4(z)$ at the roots $-5-2\sqrt{6} < -1 < -5+2\sqrt{6} < 0$ of $A_4(z) = (z+1)(z^2+10z+1)$) produces strict sign alternations whenever the magic coefficients are strictly positive.
+Applying the Intermediate Value Theorem yields $\deg(h^*)$ strictly distinct negative real roots.
+
+The entire argument for $n = 3$ and $n = 4$ is formalized in \texttt{BParkingMagic.lean} (Lean~4 \texttt{v4.36.0} with Mathlib \texttt{v4.36.0}).
+The two headline theorems,
+\begin{itemize}
+\item \texttt{BParkingMagic.b\_parking\_n3\_magic\_and\_real\_rooted},
+\item \texttt{BParkingMagic.b\_parking\_n4\_magic\_and\_real\_rooted},
+\end{itemize}
+compile with zero \texttt{sorry}s and depend exclusively on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\section{A Strengthened Conjecture for General $n$}
+
+Our exact computations for $n \le 6$ suggest a stronger algebraic statement than Conjecture~\ref{conj:hltv}:
+
+\begin{conjecture}\label{conj:monomial}
+For every $n \ge 4$ and every $0 \le i \le n$, the shifted magic-basis coefficient $\mu_{n,i}(c_1+1,\dots,c_n+1) \in \Q[c_1,\dots,c_n]$ is strictly monomial-positive: every monomial of total degree at most $i$ has a strictly positive rational coefficient, with minimum coefficient $\frac{c(n+1,i+1)}{n!}$ attained at $c_n^i$.
+\end{conjecture}
+
+\begin{thebibliography}{9}
+\bibitem{SymCat}
+P.~Alexandersson, \emph{Open problems on real-rooted polynomials}, Symmetric Functions Catalog, \url{https://www.symmetricfunctions.com/realRootedOpenProblems.htm}, accessed December 2026.
+
+\bibitem{FH24}
+L.~Ferroni and A.~Higashitani, \emph{Examples and counterexamples in Ehrhart theory}, Arnold Math.\ J.\ (2024).
+
+\bibitem{HLTV26}
+M.~Hill, M.~Luo, T.~Trinh, and A.~R.~Vindas-Mel\'endez, \emph{Lattice slices, Ehrhart polynomials, and magic positivity of generalized parking-function polytopes}, arXiv:2607.15503, 2026.
+\end{thebibliography}
+
+\end{document}
